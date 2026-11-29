@@ -350,9 +350,11 @@ body.modal-open { overflow: hidden; }
 .contact-section .wechat-expand[data-reveal].is-visible { transform: translateX(0) scale(.765); }
 .capabilities-section [data-reveal] { transform: translateY(56px); }
 .capabilities-section [data-reveal].is-visible { transform: translateY(0); }
-.project-card-image[data-reveal] { opacity: 1; transform: translateY(30px); transition: transform .8s cubic-bezier(.22,1,.36,1) var(--reveal-delay,0ms); }
-.project-card-image[data-reveal].is-visible { opacity: 1; transform: translateY(0); }
-.project-card-copy [data-reveal] { transition-duration: 1.2s; }
+.work-section [data-reveal]:not(.project-card-image) { transform: translateX(56px); transition-duration: .8s; }
+.work-section [data-reveal]:not(.project-card-image).is-visible { transform: translateX(0); }
+.project-card-image[data-reveal] { opacity: 1; transform: translateX(-56px); transition: transform .8s cubic-bezier(.22,1,.36,1) var(--reveal-delay,0ms); }
+.project-card-image[data-reveal].is-visible { opacity: 1; transform: translateX(0); }
+.project-card-copy [data-reveal] { transition-duration: .8s; }
 .work-heading-row { display: flex; justify-content: space-between; align-items: center; gap: 20px; margin-bottom: 35px; }
 .project-list { display: flex; position: relative; flex-direction: column; gap: 0; overflow: visible; border: 0; padding-top: 0; }
 .project-card { position: sticky; top: 106px; display: grid; flex: none; grid-template-columns: minmax(0,1.08fr) minmax(0,1fr); min-height: 420px; transform-origin: center top; border: 0; background: transparent; box-shadow: none; }
