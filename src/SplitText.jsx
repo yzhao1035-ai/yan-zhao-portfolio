@@ -9,10 +9,7 @@ export default function SplitText({ text, duration = 1.25, stagger = 0.05, trigg
   useEffect(() => {
     if (trigger !== 'view' || !ref.current) return undefined;
     const observer = new IntersectionObserver(([entry]) => {
-      if (entry.isIntersecting) {
-        setActive(true);
-        observer.disconnect();
-      }
+      setActive(entry.isIntersecting);
     }, { threshold, rootMargin });
     observer.observe(ref.current);
     return () => observer.disconnect();

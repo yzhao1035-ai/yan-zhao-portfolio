@@ -223,17 +223,14 @@ export default function App() {
       '.intro-section > .section-label > *',
       '.intro-section .portrait-panel, .intro-section .portrait-signature',
       '.intro-section .portrait-initials, .intro-section .portrait-caption, .intro-section .portrait-coordinate',
-      '.intro-section .intro-copy > :not(.contact-row)',
-      '.intro-section .intro-copy .contact-row > *',
-      '.intro-section .stats-row > *, .intro-section .stat-card > img, .intro-section .stat-card > div > *',
-      '.intro-section .career-strip > *, .intro-section .career-strip div > *',
-      '.work-section .section-label > *',
+      '.intro-section .intro-copy',
+      '.intro-section .stat-card > img, .intro-section .stat-card > div > *',
+      '.intro-section .career-education, .intro-section .career-label, .intro-section .career-timeline',
       '.project-card-image',
-      '.project-card-copy > div:first-child > :not(.project-card-roles), .project-card-roles > *, .project-card-metric > *',
-      '.work-section .work-note',
       '.capabilities-section > .section-label > *',
-      '.capabilities-section .capabilities-heading > h2 > span, .capabilities-section .capabilities-heading > h2 > em, .capabilities-section .capabilities-heading > p',
-      '.capabilities-section .capability-meta > *, .capabilities-section .capability > h3, .capabilities-section .capability > p, .capabilities-section .capability > .capability-tag',
+      '.capabilities-section .capabilities-heading > h2',
+      '.capabilities-section .capabilities-heading > p',
+      '.capabilities-section .capability-grid > article',
       '.capabilities-section .tool-line > *',
       '.contact-section .contact-main, .contact-section .contact-main > *, .contact-section .wechat-expand',
     ].join(','));
@@ -244,33 +241,31 @@ export default function App() {
     });
     document.querySelector('.hero-aside')?.style.setProperty('--reveal-delay', '1650ms');
     document.querySelector('.hero-index')?.style.setProperty('--reveal-delay', '1950ms');
-    const setStagger = (selector, interval, offset = 0) => {
-      document.querySelectorAll(selector).forEach((item, index) => {
-        item.style.setProperty('--reveal-delay', `${offset + index * interval}ms`);
-      });
-    };
-    setStagger('.intro-section .intro-copy > :not(.contact-row)', 300, 140);
-    setStagger('.intro-section .intro-copy .contact-row > *', 120);
+    document.querySelectorAll('.intro-section > .section-label > *').forEach((item, index) => {
+      item.style.setProperty('--reveal-delay', `${140 + index * 300}ms`);
+    });
+    document.querySelector('.intro-section .intro-copy')?.style.setProperty('--reveal-delay', '140ms');
     document.querySelector('.intro-section .portrait-panel')?.style.setProperty('--reveal-delay', '140ms');
     document.querySelector('.intro-section .portrait-signature')?.style.setProperty('--reveal-delay', '440ms');
-    setStagger('.intro-section .portrait-initials, .intro-section .portrait-caption, .intro-section .portrait-coordinate', 300, 240);
-    setStagger('.intro-section .stats-row > *', 300);
-    setStagger('.intro-section .stat-card > img, .intro-section .stat-card > div > *', 120);
-    setStagger('.intro-section .career-strip > *, .intro-section .career-strip div > *', 120, 120);
-    setStagger('.work-section .section-label > *, .project-card-image', 120);
-    document.querySelector('.work-section .work-note')?.style.setProperty('--reveal-delay', '120ms');
-    document.querySelectorAll('.project-card').forEach((card) => {
-      card.querySelectorAll('.project-card-copy > div:first-child > :not(.project-card-roles), .project-card-roles > *, .project-card-metric > *').forEach((item, index) => {
-        item.style.setProperty('--reveal-delay', `${800 + index * 120}ms`);
-      });
+    document.querySelectorAll('.intro-section .portrait-initials, .intro-section .portrait-caption, .intro-section .portrait-coordinate').forEach((item, index) => {
+      item.style.setProperty('--reveal-delay', `${240 + index * 300}ms`);
     });
-    setStagger('.capabilities-section > .section-label > *, .capabilities-section .capabilities-heading > h2 > *, .capabilities-section .capabilities-heading > p', 120);
-    document.querySelectorAll('.capabilities-section .capability').forEach((card) => {
-      card.querySelectorAll('.capability-meta > *, h3, p, .capability-tag').forEach((item, index) => {
+    document.querySelectorAll('.intro-section .stat-card').forEach((card) => {
+      card.querySelectorAll('img, strong, small').forEach((item, index) => {
         item.style.setProperty('--reveal-delay', `${index * 120}ms`);
       });
     });
-    setStagger('.capabilities-section .tool-line > *', 120);
+    document.querySelectorAll('.intro-section .career-education, .intro-section .career-label, .intro-section .career-timeline').forEach((item, index) => {
+      item.style.setProperty('--reveal-delay', `${index * 180}ms`);
+    });
+    document.querySelector('.capabilities-section .capabilities-heading > h2')?.style.setProperty('--reveal-delay', '0ms');
+    document.querySelector('.capabilities-section .capabilities-heading > p')?.style.setProperty('--reveal-delay', '180ms');
+    document.querySelectorAll('.capabilities-section .capability-grid > article').forEach((item, index) => {
+      item.style.setProperty('--reveal-delay', `${index < 3 ? 0 : 300}ms`);
+    });
+    document.querySelectorAll('.capabilities-section .tool-line > *').forEach((item, index) => {
+      item.style.setProperty('--reveal-delay', `${index * 100}ms`);
+    });
     document.querySelectorAll('.contact-section .contact-main > *').forEach((item, index) => {
       item.style.setProperty('--reveal-delay', `${index * 300}ms`);
     });
@@ -330,7 +325,7 @@ export default function App() {
           </div>
           <div className="intro-copy">
             <div className="intro-identity"><span className="intro-name"><img src={asset('assets/portfolio/intro-name.png')} alt="我是赵艳！" /></span></div>
-            <h2><SplitText text={['一名懂技术的体验设计师', '从用户需求出发，用技术实现设计']} effect="rise" splitType="chars" duration={1.25} stagger={0.05} trigger="view" hoverEffect="lift" threshold={0.1} rootMargin="-100px" /></h2>
+            <h2><SplitText text={['一名懂技术的体验设计师', '从用户需求出发，用技术实现设计']} effect="rise" splitType="chars" duration={1.2} stagger={0.05} trigger="view" hoverEffect="lift" threshold={0.1} rootMargin="-100px" /></h2>
             <p>拥有 8 年 UI 与体验设计经验，长期参与消费端产品、商业化体验和 AI 创新设计。我擅长从用户场景和业务目标出发，完成问题梳理、体验策略、信息架构、交互与视觉设计，并与产品、研发共同推动落地。我重视用户的情绪与体验细节，也关注设计对业务目标的实际贡献。近年来持续探索 AI 在产品与视觉创作中的应用，关注生成体验、用户信任和结果质量。</p>
             <div className="intro-pills"><span>AI设计</span><span>体验设计</span><span>交互设计</span><span>动效设计</span><span>8年UI经验</span></div>
           </div>
