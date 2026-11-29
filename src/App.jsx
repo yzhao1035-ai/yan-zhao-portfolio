@@ -91,6 +91,7 @@ const projects = [
     facts: [['项目类型', 'B 端后台体验设计'], ['可见内容', '现有设计画板素材'], ['项目说明', '背景、职责与结果待补充']],
   },
 ];
+const visibleProjects = projects.filter((project) => project.id !== '04');
 
 const capabilities = [
   ['01', '体验策略', '从用户需求与业务目标出发，梳理问题、提炼洞察并定义方向。', 'EXPERIENCE STRATEGY'],
@@ -183,8 +184,8 @@ function ProjectCard({ project, index }) {
 }
 
 function ProjectPage({ project, onContact }) {
-  const index = projects.indexOf(project);
-  const next = projects[(index + 1) % projects.length];
+  const index = visibleProjects.indexOf(project);
+  const next = visibleProjects[(index + 1) % visibleProjects.length];
   return (
     <main className="project-page">
       <header className="nav detail-nav wrap">
@@ -210,7 +211,7 @@ function ProjectPage({ project, onContact }) {
 export default function App() {
   const [contactOpen, setContactOpen] = useState(false);
   const selectedSlug = new URLSearchParams(window.location.search).get('project');
-  const selectedProject = projects.find((project) => project.slug === selectedSlug);
+  const selectedProject = visibleProjects.find((project) => project.slug === selectedSlug);
 
   useEffect(() => {
     document.title = selectedProject ? `${selectedProject.name} / 赵艳作品集` : '赵艳 · 短腿书生 / 资深体验设计师';
@@ -354,7 +355,7 @@ export default function App() {
           <div className="work-heading-row"><SectionLabel number="02">SELECTED WORK · PRODUCT & AI</SectionLabel></div>
         </div>
         <div className="project-list">
-          {projects.filter((project) => project.id !== '04').map((project, index) => <ProjectCard project={project} index={index} key={project.id} />)}
+          {visibleProjects.map((project, index) => <ProjectCard project={project} index={index} key={project.id} />)}
         </div>
         <div className="wrap">
           <p className="work-note">* 皮肤中心数据口径：2025 年 12 月，100 万用户范围内；订单转化率提升 2.4% 来自灰度阶段。LT30 指用户在 30 天内的活跃天数，用于衡量用户黏性与留存。</p>
