@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Asterisk, AtSign, QrCode, X } from 'lucide-react';
 import FoldText from './FoldText';
 import SplitText from './SplitText';
-import Lanyard from './Lanyard';
 
 const BASE_URL = import.meta.env.BASE_URL;
 const asset = (path) => `${BASE_URL}${path.replace(/^\/+/, '')}`;
@@ -27,7 +26,7 @@ const projects = [
     result: '2025 年 12 月、100 万用户范围内：整体设置率由 20% 升至 40%（增加 20 个百分点），整体点击率提升 16%，有效皮肤设置 LT30 提升 3%。订单转化率提升 2.4% 来自灰度阶段。项目已上线，后期下线。',
     gallery: [3, 4, 5, 6, 7, 8, 9, 10].map((number) => asset(`assets/projects/skin/${number}.jpg`)),
     galleryTotal: 10,
-    heroImage: asset('assets/portfolio/skin-center-cover-v2.jpg'),
+    heroImage: asset('assets/portfolio/skin-center-cover-v3.jpg'),
     facts: [['项目类型', '消费端产品 / 商业化体验'], ['个人职责', '视觉体验设计、交互设计']],
   },
   {
@@ -219,45 +218,63 @@ export default function App() {
 
   useEffect(() => {
     const revealTargets = document.querySelectorAll([
-      '.intro-section > .section-label',
+      '.hero-display-title',
+      '.hero-intro-copy > *, .hero-aside, .hero-index',
+      '.intro-section > .section-label > *',
       '.intro-section .portrait-panel, .intro-section .portrait-signature',
       '.intro-section .portrait-initials, .intro-section .portrait-caption, .intro-section .portrait-coordinate',
-      '.intro-section .intro-copy > *',
-      '.intro-section .stats-row > *',
-      '.intro-section .career-strip',
+      '.intro-section .intro-copy > :not(.contact-row)',
+      '.intro-section .intro-copy .contact-row > *',
+      '.intro-section .stats-row > *, .intro-section .stat-card > img, .intro-section .stat-card > div > *',
+      '.intro-section .career-strip > *, .intro-section .career-strip div > *',
+      '.work-section .section-label > *',
       '.project-card-image',
-      '.capabilities-section > .section-label',
-      '.capabilities-section .capabilities-heading > h2',
-      '.capabilities-section .capabilities-heading > p',
-      '.capabilities-section .capability-grid > article',
+      '.project-card-copy > div:first-child > :not(.project-card-roles), .project-card-roles > *, .project-card-metric > *',
+      '.work-section .work-note',
+      '.capabilities-section > .section-label > *',
+      '.capabilities-section .capabilities-heading > h2 > span, .capabilities-section .capabilities-heading > h2 > em, .capabilities-section .capabilities-heading > p',
+      '.capabilities-section .capability-meta > *, .capabilities-section .capability > h3, .capabilities-section .capability > p, .capabilities-section .capability > .capability-tag',
       '.capabilities-section .tool-line > *',
       '.contact-section .contact-main, .contact-section .contact-main > *, .contact-section .wechat-expand',
     ].join(','));
     revealTargets.forEach((item) => item.setAttribute('data-reveal', ''));
-    document.querySelectorAll('.intro-section [data-reveal], .contact-section .contact-main[data-reveal], .contact-section .contact-main > [data-reveal], .contact-section .wechat-expand[data-reveal]').forEach((item) => {
-      item.dataset.revealRepeat = 'true';
+    revealTargets.forEach((item) => { item.dataset.revealRepeat = 'true'; });
+    document.querySelectorAll('.hero-intro-copy > *').forEach((item, index) => {
+      item.style.setProperty('--reveal-delay', `${450 + index * 300}ms`);
     });
-    document.querySelectorAll('.intro-section .intro-copy > *').forEach((item, index) => {
-      item.style.setProperty('--reveal-delay', `${140 + index * 100}ms`);
-    });
+    document.querySelector('.hero-aside')?.style.setProperty('--reveal-delay', '1650ms');
+    document.querySelector('.hero-index')?.style.setProperty('--reveal-delay', '1950ms');
+    const setStagger = (selector, interval, offset = 0) => {
+      document.querySelectorAll(selector).forEach((item, index) => {
+        item.style.setProperty('--reveal-delay', `${offset + index * interval}ms`);
+      });
+    };
+    setStagger('.intro-section .intro-copy > :not(.contact-row)', 300, 140);
+    setStagger('.intro-section .intro-copy .contact-row > *', 120);
     document.querySelector('.intro-section .portrait-panel')?.style.setProperty('--reveal-delay', '140ms');
     document.querySelector('.intro-section .portrait-signature')?.style.setProperty('--reveal-delay', '440ms');
-    document.querySelectorAll('.intro-section .portrait-initials, .intro-section .portrait-caption, .intro-section .portrait-coordinate').forEach((item, index) => {
-      item.style.setProperty('--reveal-delay', `${240 + index * 100}ms`);
+    setStagger('.intro-section .portrait-initials, .intro-section .portrait-caption, .intro-section .portrait-coordinate', 300, 240);
+    setStagger('.intro-section .stats-row > *', 300);
+    setStagger('.intro-section .stat-card > img, .intro-section .stat-card > div > *', 120);
+    setStagger('.intro-section .career-strip > *, .intro-section .career-strip div > *', 120, 120);
+    setStagger('.work-section .section-label > *, .project-card-image', 120);
+    document.querySelector('.work-section .work-note')?.style.setProperty('--reveal-delay', '120ms');
+    document.querySelectorAll('.project-card').forEach((card) => {
+      card.querySelectorAll('.project-card-copy > div:first-child > :not(.project-card-roles), .project-card-roles > *, .project-card-metric > *').forEach((item, index) => {
+        item.style.setProperty('--reveal-delay', `${800 + index * 120}ms`);
+      });
     });
-    document.querySelectorAll('.intro-section .stats-row > *').forEach((item, index) => {
-      item.style.setProperty('--reveal-delay', `${index * 100}ms`);
+    setStagger('.capabilities-section > .section-label > *, .capabilities-section .capabilities-heading > h2 > *, .capabilities-section .capabilities-heading > p', 120);
+    document.querySelectorAll('.capabilities-section .capability').forEach((card) => {
+      card.querySelectorAll('.capability-meta > *, h3, p, .capability-tag').forEach((item, index) => {
+        item.style.setProperty('--reveal-delay', `${index * 120}ms`);
+      });
     });
-    document.querySelector('.intro-section .career-strip')?.style.setProperty('--reveal-delay', '120ms');
-    const capabilityIntro = document.querySelectorAll('.capabilities-section > .section-label, .capabilities-section .capabilities-heading > *, .capabilities-section .capability-grid > article');
-    capabilityIntro.forEach((item, index) => item.style.setProperty('--reveal-delay', `${index * 110}ms`));
-    document.querySelectorAll('.capabilities-section .tool-line > *').forEach((item, index) => {
-      item.style.setProperty('--reveal-delay', `${760 + index * 110}ms`);
-    });
+    setStagger('.capabilities-section .tool-line > *', 120);
     document.querySelectorAll('.contact-section .contact-main > *').forEach((item, index) => {
-      item.style.setProperty('--reveal-delay', `${index * 150}ms`);
+      item.style.setProperty('--reveal-delay', `${index * 300}ms`);
     });
-    document.querySelector('.contact-section .wechat-expand')?.style.setProperty('--reveal-delay', '180ms');
+    document.querySelector('.contact-section .wechat-expand')?.style.setProperty('--reveal-delay', '300ms');
     const items = document.querySelectorAll('[data-reveal]');
     if (!('IntersectionObserver' in window)) {
       items.forEach((item) => item.classList.add('is-visible'));
@@ -294,7 +311,7 @@ export default function App() {
           <button className="nav-contact" type="button" onClick={openContact}>联系我 <ArrowUpRight size={15} /></button>
         </header>
         <div className="hero-content wrap">
-          <div className="hero-display-title"><FoldText text={['DESIGN', 'CONNECTIONS', 'CREATE GROWTH']} trigger="mount" foldAngle={92} duration={0.65} stagger={0.045} perspective={700} creaseShading={0.55} /></div>
+          <div className="hero-display-title"><FoldText text={['DESIGN', 'CONNECTIONS', 'CREATE GROWTH']} trigger="view" foldAngle={92} duration={0.65} stagger={0.045} perspective={700} creaseShading={0.55} /></div>
           <div className="hero-bottom">
             <div className="hero-intro-copy"><div className="hero-kicker"><span className="status-dot" /> INDEPENDENT DESIGN PRACTICE <span className="kicker-year">HANGZHOU · 2026</span></div><img className="hero-script-art" src={asset('assets/portfolio/hero-script.png')} alt="设计连接感受，也创造增长。" /><p className="hero-subtitle">好的设计始于对人的理解。</p><a className="resume-download" href={asset('assets/portfolio/yan-zhao-resume.pdf')} download="赵艳-简历.pdf"><img src={asset('assets/portfolio/home-download.svg')} alt="" />下载简历</a></div>
             <div className="hero-aside"><span>SCROLL TO EXPLORE</span><i /></div>
@@ -312,7 +329,7 @@ export default function App() {
             <img className="portrait-signature" src={asset('assets/portfolio/signature.png')} alt="赵艳签名" />
           </div>
           <div className="intro-copy">
-            <div className="intro-identity"><Lanyard frontImage={asset('assets/portfolio/intro-name.png')} alt="赵艳姓名牌" strapColor="#171a19" /></div>
+            <div className="intro-identity"><span className="intro-name"><img src={asset('assets/portfolio/intro-name.png')} alt="我是赵艳！" /></span></div>
             <h2><SplitText text={['一名懂技术的体验设计师', '从用户需求出发，用技术实现设计']} effect="rise" splitType="chars" duration={1.25} stagger={0.05} trigger="view" hoverEffect="lift" threshold={0.1} rootMargin="-100px" /></h2>
             <p>拥有 8 年 UI 与体验设计经验，长期参与消费端产品、商业化体验和 AI 创新设计。我擅长从用户场景和业务目标出发，完成问题梳理、体验策略、信息架构、交互与视觉设计，并与产品、研发共同推动落地。我重视用户的情绪与体验细节，也关注设计对业务目标的实际贡献。近年来持续探索 AI 在产品与视觉创作中的应用，关注生成体验、用户信任和结果质量。</p>
             <div className="intro-pills"><span>AI设计</span><span>体验设计</span><span>交互设计</span><span>动效设计</span><span>8年UI经验</span></div>
@@ -351,7 +368,7 @@ export default function App() {
 
       <section className="capabilities-section section wrap" id="capabilities">
         <SectionLabel number="03">HOW I CREATE VALUE</SectionLabel>
-        <div className="capabilities-heading"><h2>把复杂问题，<br /><em>设计成清晰体验。</em></h2><p>从发现问题到推动落地，<br />我关注每一步如何为用户和业务创造价值。</p></div>
+        <div className="capabilities-heading"><h2><span>把复杂问题，</span><br /><em>设计成清晰体验。</em></h2><p>从发现问题到推动落地，<br />我关注每一步如何为用户和业务创造价值。</p></div>
         <div className="capability-grid">{capabilities.map(([num, title, body, tag]) => <article className="capability" key={num}><div className="capability-meta"><span>{num}</span><Asterisk size={17} /></div><h3>{title}</h3><p>{body}</p><span className="capability-tag">{tag}</span></article>)}</div>
         <div className="tool-line"><span>TOOLS & WORKFLOW</span><p>Figma · Sketch · Photoshop · Illustrator · After Effects · Blender · Midjourney · Cursor<br /><span className="tool-note">熟悉 Lovart、Stable Diffusion、即梦等 AIGC 工具，以及常见的设计工程化工作流。</span></p></div>
       </section>
