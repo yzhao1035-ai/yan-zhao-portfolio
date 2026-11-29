@@ -1,9 +1,8 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import { ArrowDownLeft, ArrowRight, ArrowUpRight, Asterisk, AtSign, QrCode, X } from 'lucide-react';
-import { motion, useMotionValue, useReducedMotion, useScroll, useSpring, useTransform } from 'framer-motion';
-import RippleDistortion from './RippleDistortion';
-import TargetCursor from './TargetCursor';
-import Iridescence from './Iridescence';
+import FoldText from './FoldText';
+import SplitText from './SplitText';
+import Lanyard from './Lanyard';
 
 const BASE_URL = import.meta.env.BASE_URL;
 const asset = (path) => `${BASE_URL}${path.replace(/^\/+/, '')}`;
@@ -28,7 +27,7 @@ const projects = [
     result: '2025 年 12 月、100 万用户范围内：整体设置率由 20% 升至 40%（增加 20 个百分点），整体点击率提升 16%，有效皮肤设置 LT30 提升 3%。订单转化率提升 2.4% 来自灰度阶段。项目已上线，后期下线。',
     gallery: [3, 4, 5, 6, 7, 8, 9, 10].map((number) => asset(`assets/projects/skin/${number}.jpg`)),
     galleryTotal: 10,
-    heroImage: asset('assets/portfolio/skin-center.jpg'),
+    heroImage: asset('assets/portfolio/skin-center-cover-v2.jpg'),
     facts: [['项目类型', '消费端产品 / 商业化体验'], ['个人职责', '视觉体验设计、交互设计']],
   },
   {
@@ -49,7 +48,7 @@ const projects = [
     result: '小程序曾上线，后期已下线，目前没有可公开的独立业务数据。项目沉淀了从产品规划到交互、视觉落地的完整 AI 产品实践。',
     gallery: [2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13].map((number) => asset(`assets/projects/ai-studio/${number}.jpg`)),
     galleryTotal: 13,
-    heroImage: asset('assets/portfolio/ai-skin-studio.jpg'),
+    heroImage: asset('assets/portfolio/ai-skin-studio-cover-v2.jpg'),
     facts: [['项目类型', 'AI 产品 / 小程序 / 0—1 体验'], ['个人职责', '产品规划、交互设计、视觉设计']],
   },
   {
@@ -69,7 +68,7 @@ const projects = [
     result: '29 城插画用于支付国际版首页及城市开放后的旅游景点营销内容，体现营销视觉设计、AIGC 探索与系列化审美控制。',
     gallery: [2, 3, 4, 5, 6].map((number) => asset(`assets/projects/marketing/${number}.jpg`)),
     galleryTotal: 6,
-    heroImage: asset('assets/portfolio/marketing-visuals.jpg'),
+    heroImage: asset('assets/portfolio/marketing-visuals-cover-v2.jpg'),
     facts: [['项目类型', '营销视觉 / 活动页面 / AIGC'], ['个人职责', '营销视觉、页面视觉、AIGC 图片生成'], ['代表内容', '支付国际版 29 城文旅主题插画']],
   },
   {
@@ -156,94 +155,17 @@ function ContactModal({ onClose }) {
   );
 }
 
-function HeroFluid({ heroRef }) {
-  const fluidRef = useRef(null);
-  const reduceMotion = useReducedMotion();
-  const pointerX = useSpring(useMotionValue(0), { stiffness: 70, damping: 22, mass: 0.65 });
-  const pointerY = useSpring(useMotionValue(0), { stiffness: 70, damping: 22, mass: 0.65 });
-  const rotateX = useSpring(useMotionValue(0), { stiffness: 65, damping: 24, mass: 0.7 });
-  const rotateY = useSpring(useMotionValue(0), { stiffness: 65, damping: 24, mass: 0.7 });
-  const { scrollYProgress } = useScroll({ target: heroRef, offset: ['start start', 'end start'] });
-  const scrollY = useTransform(scrollYProgress, [0, 1], [0, -34]);
-  const scrollOpacity = useTransform(scrollYProgress, [0, 0.68, 1], [1, 0.88, 0]);
-
-  useEffect(() => {
-    const element = fluidRef.current;
-    if (!element || reduceMotion || !window.matchMedia('(hover: hover) and (pointer: fine)').matches) return undefined;
-
-    const onPointerMove = (event) => {
-      const bounds = element.getBoundingClientRect();
-      const x = ((event.clientX - bounds.left) / bounds.width - 0.5) * 2;
-      const y = ((event.clientY - bounds.top) / bounds.height - 0.5) * 2;
-      pointerX.set(x * 7);
-      pointerY.set(y * 7);
-      rotateX.set(-y * 2.4);
-      rotateY.set(x * 2.4);
-    };
-    const resetPointer = () => {
-      pointerX.set(0);
-      pointerY.set(0);
-      rotateX.set(0);
-      rotateY.set(0);
-    };
-
-    element.addEventListener('pointermove', onPointerMove);
-    element.addEventListener('pointerleave', resetPointer);
-    return () => {
-      element.removeEventListener('pointermove', onPointerMove);
-      element.removeEventListener('pointerleave', resetPointer);
-    };
-  }, [pointerX, pointerY, reduceMotion, rotateX, rotateY]);
-
-  return (
-    <motion.div ref={fluidRef} className="hero-fluid-wrap" style={{ y: reduceMotion ? 0 : scrollY, opacity: reduceMotion ? 1 : scrollOpacity }}>
-      <motion.div className="hero-fluid-parallax" style={{ x: reduceMotion ? 0 : pointerX, y: reduceMotion ? 0 : pointerY, rotateX: reduceMotion ? 0 : rotateX, rotateY: reduceMotion ? 0 : rotateY }}>
-        <motion.div className="hero-fluid-entry" initial={reduceMotion ? false : { opacity: 0, scale: 0.94, y: 18 }} animate={{ opacity: 1, scale: 1, y: 0 }} transition={{ duration: 1.2, ease: [0.22, 1, 0.36, 1] }}>
-          <RippleDistortion
-            className="hero-fluid"
-            src={asset('assets/portfolio/home-element.png')}
-            brushSize={150}
-            strength={0.2}
-            swirl={1}
-            rings={4}
-            grayscale={false}
-            spread={5}
-            fade={3}
-            dispersion={0}
-            glint={0}
-            tint="#a855f7"
-            tintAmount={0}
-            highlightColor="#ffffff"
-            trigger="hover"
-            clickStrength={2}
-            quality="high"
-            enabled={!reduceMotion}
-          />
-        </motion.div>
-      </motion.div>
-    </motion.div>
-  );
-}
-
 function ProjectCard({ project, index }) {
-  const cardRef = useRef(null);
-  const reduceMotion = useReducedMotion();
-  const { scrollYProgress } = useScroll({
-    target: cardRef,
-    offset: ['start end', 'end start'],
-  });
-  const y = useTransform(scrollYProgress, [0, 0.42, 1], [36, 0, -20]);
   return (
-    <motion.article
-      ref={cardRef}
+    <article
       className="project-card"
-      style={{ y: reduceMotion ? 0 : y, zIndex: index + 1 }}
+      style={{ zIndex: index + 1 }}
     >
       <div className="project-card-image">
         <img src={project.heroImage} alt={`${project.name} 项目封面`} loading="lazy" decoding="async" />
         <span>{project.id} / {project.tag}</span>
       </div>
-      <motion.div className="project-card-copy">
+      <div className="project-card-copy">
         <div>
           <span>{project.type}</span>
           <h3>{project.name}</h3>
@@ -255,9 +177,9 @@ function ProjectCard({ project, index }) {
           <span>{project.metricLabel}</span>
           <a className="project-cta" href={projectUrl(project.slug)}><span className="project-cta-label"><span>查看项目详情</span><span>查看项目详情</span></span><ArrowRight size={14} /></a>
         </div>
-      </motion.div>
+      </div>
       <a className="project-card-hit" href={projectUrl(project.slug)} aria-label={`查看项目详情：${project.name}`} />
-    </motion.article>
+      </article>
   );
 }
 
@@ -288,9 +210,6 @@ function ProjectPage({ project, onContact }) {
 
 export default function App() {
   const [contactOpen, setContactOpen] = useState(false);
-  const heroRef = useRef(null);
-  const portraitRef = useRef(null);
-  const contactRef = useRef(null);
   const selectedSlug = new URLSearchParams(window.location.search).get('project');
   const selectedProject = projects.find((project) => project.slug === selectedSlug);
 
@@ -301,35 +220,44 @@ export default function App() {
   useEffect(() => {
     const revealTargets = document.querySelectorAll([
       '.intro-section > .section-label',
-      '.intro-section .portrait-panel',
+      '.intro-section .portrait-panel, .intro-section .portrait-signature',
       '.intro-section .portrait-initials, .intro-section .portrait-caption, .intro-section .portrait-coordinate',
       '.intro-section .intro-copy > *',
       '.intro-section .stats-row > *',
-      '.intro-section .career-strip > *',
+      '.intro-section .career-strip',
       '.project-card-image',
       '.capabilities-section > .section-label',
       '.capabilities-section .capabilities-heading > h2',
       '.capabilities-section .capabilities-heading > p',
       '.capabilities-section .capability-grid > article',
       '.capabilities-section .tool-line > *',
-      '.contact-stage > *',
-      '.contact-bottom > *',
+      '.contact-section .contact-main, .contact-section .contact-main > *, .contact-section .wechat-expand',
     ].join(','));
     revealTargets.forEach((item) => item.setAttribute('data-reveal', ''));
+    document.querySelectorAll('.intro-section [data-reveal], .contact-section .contact-main[data-reveal], .contact-section .contact-main > [data-reveal], .contact-section .wechat-expand[data-reveal]').forEach((item) => {
+      item.dataset.revealRepeat = 'true';
+    });
     document.querySelectorAll('.intro-section .intro-copy > *').forEach((item, index) => {
       item.style.setProperty('--reveal-delay', `${140 + index * 100}ms`);
     });
+    document.querySelector('.intro-section .portrait-panel')?.style.setProperty('--reveal-delay', '140ms');
+    document.querySelector('.intro-section .portrait-signature')?.style.setProperty('--reveal-delay', '440ms');
     document.querySelectorAll('.intro-section .portrait-initials, .intro-section .portrait-caption, .intro-section .portrait-coordinate').forEach((item, index) => {
       item.style.setProperty('--reveal-delay', `${240 + index * 100}ms`);
     });
-    document.querySelectorAll('.intro-section .stats-row > *, .intro-section .career-strip > *').forEach((item, index) => {
+    document.querySelectorAll('.intro-section .stats-row > *').forEach((item, index) => {
       item.style.setProperty('--reveal-delay', `${index * 100}ms`);
     });
+    document.querySelector('.intro-section .career-strip')?.style.setProperty('--reveal-delay', '120ms');
     const capabilityIntro = document.querySelectorAll('.capabilities-section > .section-label, .capabilities-section .capabilities-heading > *, .capabilities-section .capability-grid > article');
     capabilityIntro.forEach((item, index) => item.style.setProperty('--reveal-delay', `${index * 110}ms`));
     document.querySelectorAll('.capabilities-section .tool-line > *').forEach((item, index) => {
       item.style.setProperty('--reveal-delay', `${760 + index * 110}ms`);
     });
+    document.querySelectorAll('.contact-section .contact-main > *').forEach((item, index) => {
+      item.style.setProperty('--reveal-delay', `${index * 150}ms`);
+    });
+    document.querySelector('.contact-section .wechat-expand')?.style.setProperty('--reveal-delay', '180ms');
     const items = document.querySelectorAll('[data-reveal]');
     if (!('IntersectionObserver' in window)) {
       items.forEach((item) => item.classList.add('is-visible'));
@@ -339,7 +267,8 @@ export default function App() {
       entries.forEach((entry) => {
         if (entry.isIntersecting) {
           entry.target.classList.add('is-visible');
-        } else {
+          if (!entry.target.dataset.revealRepeat) observer.unobserve(entry.target);
+        } else if (entry.target.dataset.revealRepeat) {
           entry.target.classList.remove('is-visible');
         }
       });
@@ -354,12 +283,9 @@ export default function App() {
 
   return (
     <main>
-      <section className="hero" id="top" ref={heroRef}>
+      <section className="hero" id="top">
         <div className="hero-media" aria-hidden="true">
-          <div className="hero-image-fallback" style={{ backgroundImage: `url("${asset('assets/portfolio/home-background.jpg')}")` }} />
-          <div className="hero-iridescence" />
-          <Iridescence className="hero-iridescence-canvas" interactionRef={heroRef} />
-          <HeroFluid heroRef={heroRef} />
+          <div className="hero-image-fallback" style={{ backgroundImage: `url("${asset('assets/portfolio/home-background-8.jpg')}")` }} />
           <div className="hero-shade" />
         </div>
         <header className="nav wrap">
@@ -368,42 +294,47 @@ export default function App() {
           <button className="nav-contact" type="button" onClick={openContact}>联系我 <ArrowUpRight size={15} /></button>
         </header>
         <div className="hero-content wrap">
-          <div className="hero-kicker"><span className="status-dot" /> INDEPENDENT DESIGN PRACTICE <span className="kicker-year">HANGZHOU · 2026</span></div>
-          <img className="hero-title-art" src={asset('assets/portfolio/home-title.png')} alt="设计连接感受，也创造增长。" />
+          <div className="hero-display-title"><FoldText text={['DESIGN', 'CONNECTIONS', 'CREATE GROWTH']} trigger="mount" foldAngle={92} duration={0.65} stagger={0.045} perspective={700} creaseShading={0.55} /></div>
           <div className="hero-bottom">
-            <div className="hero-intro-copy"><p>你好，我是赵艳，也可以叫我短腿书生。<br />一名资深体验设计师与 AI 设计实践者。</p><a className="resume-download" href={asset('assets/portfolio/yan-zhao-resume.pdf')} download="赵艳-简历.pdf"><img src={asset('assets/portfolio/home-download.svg')} alt="" />下载简历</a></div>
+            <div className="hero-intro-copy"><div className="hero-kicker"><span className="status-dot" /> INDEPENDENT DESIGN PRACTICE <span className="kicker-year">HANGZHOU · 2026</span></div><img className="hero-script-art" src={asset('assets/portfolio/hero-script.png')} alt="设计连接感受，也创造增长。" /><p className="hero-subtitle">好的设计始于对人的理解。</p><a className="resume-download" href={asset('assets/portfolio/yan-zhao-resume.pdf')} download="赵艳-简历.pdf"><img src={asset('assets/portfolio/home-download.svg')} alt="" />下载简历</a></div>
             <div className="hero-aside"><span>SCROLL TO EXPLORE</span><i /></div>
           </div>
         </div>
         <a className="hero-scroll" href="#about" aria-label="向下浏览"><img src={asset('assets/portfolio/home-scroll.svg')} alt="" /></a>
-        <div className="hero-index"><span>01 / 05</span><span>DESIGN FOR PEOPLE<br />BUILT FOR IMPACT</span></div>
+        <div className="hero-index"><span>01 / 04</span><span>DESIGN FOR PEOPLE<br />BUILT FOR IMPACT</span></div>
       </section>
 
       <section className="intro-section section wrap" id="about">
         <SectionLabel number="01">ABOUT THE DESIGNER</SectionLabel>
         <div className="intro-grid">
-          <div className="portrait-panel" ref={portraitRef}>
-            <div className="portrait-bg" style={{ backgroundImage: `linear-gradient(160deg,rgba(22,119,255,.12),transparent 52%),url("${asset('assets/portrait.png')}")` }} />
-            <div className="portrait-initials">YZ<span>.</span></div>
-            <div className="portrait-caption"><span>赵艳 / 短腿书生</span><span>杭州 · 中国</span></div>
-            <span className="portrait-coordinate">30°16' N<br />120°09' E</span>
-            <TargetCursor targetRef={portraitRef} size={36} spinDuration={2} hoverDuration={0.2} parallaxOn />
+          <div className="portrait-panel">
+            <div className="portrait-bg" style={{ backgroundImage: `url("${asset('assets/portfolio/portrait-cutout.png')}")` }} />
+            <img className="portrait-signature" src={asset('assets/portfolio/signature.png')} alt="赵艳签名" />
           </div>
           <div className="intro-copy">
-            <div className="intro-overline">SENIOR EXPERIENCE DESIGNER · AI PRACTITIONER</div>
-            <h2>好的设计始于<br />对人的理解。</h2>
-            <p>拥有 8 年 UI 与体验设计经验，长期参与消费端产品、商业化体验和 AI 创新设计。我擅长从用户场景和业务目标出发，完成问题梳理、体验策略、信息架构、交互与视觉设计，并与产品、研发共同推动落地。</p>
-            <p>我重视用户的情绪与体验细节，也关注设计对业务目标的实际贡献。近年来持续探索 AI 在产品与视觉创作中的应用，关注生成体验、用户信任和结果质量。</p>
-            <p>让用户更容易完成目标，也让团队清楚为什么这样设计、如何验证设计是否有效，是我对好设计的理解。</p>
-            <div className="contact-row"><span className="contact-email-text"><AtSign size={15} />982808545@qq.com</span><a href="tel:13222081752">T. 132 2208 1752</a><span>WECHAT · haliaseyou</span></div>
-          </div>
-          <div className="stats-row">
-            <div className="stat-card"><img src={asset('assets/portfolio/stat-icon-2024.png')} alt="" /><div><strong>2024</strong><small>年度优质作品</small></div></div>
-            <div className="stat-card"><img src={asset('assets/portfolio/stat-icon-cities.png')} alt="" /><div><strong>30+</strong><small>设计输出服务城市</small></div></div>
-            <div className="stat-card"><img src={asset('assets/portfolio/stat-icon-partners.png')} alt="" /><div><strong>100+</strong><small>设计落地对接品牌合作商</small></div></div>
+            <div className="intro-identity"><Lanyard frontImage={asset('assets/portfolio/intro-name.png')} alt="赵艳姓名牌" strapColor="#171a19" /></div>
+            <h2><SplitText text={['一名懂技术的体验设计师', '从用户需求出发，用技术实现设计']} effect="rise" splitType="chars" duration={1.25} stagger={0.05} trigger="view" hoverEffect="lift" threshold={0.1} rootMargin="-100px" /></h2>
+            <p>拥有 8 年 UI 与体验设计经验，长期参与消费端产品、商业化体验和 AI 创新设计。我擅长从用户场景和业务目标出发，完成问题梳理、体验策略、信息架构、交互与视觉设计，并与产品、研发共同推动落地。我重视用户的情绪与体验细节，也关注设计对业务目标的实际贡献。近年来持续探索 AI 在产品与视觉创作中的应用，关注生成体验、用户信任和结果质量。</p>
+            <div className="intro-pills"><span>AI设计</span><span>体验设计</span><span>交互设计</span><span>动效设计</span><span>8年UI经验</span></div>
           </div>
         </div>
-        <div className="career-strip"><span className="career-label">CAREER PATH</span><div><b>2021.08 — 2026.09</b><span>杭州全速网络技术有限公司 / 资深视觉设计师</span><p>负责金融 App 皮肤频道、搜索、B 端搜索与国际支付体验；参与需求分析、交互与视觉设计、上线走查和迭代。搭建搜索组件库与资产入库流程，推进设计工程化及 AIGC 工作流。</p></div><div><b>2019.06 — 2021.08</b><span>南京泰禾网络科技有限公司 / UI 设计师</span><p>负责 App、小程序、公众号、官网、B 端后台及 H5 设计；参与需求拆解、竞品分析、信息架构与原型设计，协同产品及前端推动落地与体验优化。</p></div><div className="career-education"><b>EDUCATION</b><span>南京邮电大学通达学院<br />计算机科学与技术 · 本科</span></div></div>
+        <div className="career-strip">
+          <div className="career-education">南京邮电大学通达学院&nbsp;&nbsp;计算机科学与技术 · 本科</div>
+          <div className="career-content">
+            <span className="career-label">CAREER PATH</span>
+            <div className="career-timeline">
+              <article className="career-entry"><b>2021.08 — 2026.09</b><span>杭州全速网络技术有限公司 / 资深视觉设计师</span><p>负责金融 App 皮肤频道、搜索、直播、B 端搜索、国际支付后台体验设计；参与需求分析、交互与视觉设计、上线走查和迭代。搭建搜索组件库与资产入库流程，推进设计工程化及 AIGC 工作流。</p></article>
+              <article className="career-entry"><b>2019.06 — 2021.08</b><span>南京泰禾网络科技有限公司 / UI 设计师</span><p>负责 App、小程序、公众号、官网、B 端后台及 H5 设计；参与需求拆解、竞品分析、信息架构与原型设计，协同产品及前端推动落地与体验优化。</p></article>
+            </div>
+          </div>
+        </div>
+        <div className="stats-band">
+          <div className="stats-row">
+            <div className="stat-card"><img src={asset('assets/portfolio/stat-icon-2024-new.png')} alt="" /><div><strong>2024</strong><small>年度优质作品</small></div></div>
+            <div className="stat-card"><img src={asset('assets/portfolio/stat-icon-cities-new.png')} alt="" /><div><strong>30+</strong><small>设计输出服务城市</small></div></div>
+            <div className="stat-card"><img src={asset('assets/portfolio/stat-icon-partners-new.png')} alt="" /><div><strong>100+</strong><small>设计落地对接品牌合作商</small></div></div>
+          </div>
+        </div>
       </section>
 
       <section className="work-section section" id="work">
@@ -425,14 +356,13 @@ export default function App() {
         <div className="tool-line"><span>TOOLS & WORKFLOW</span><p>Figma · Sketch · Photoshop · Illustrator · After Effects · Blender · Midjourney · Cursor<br /><span className="tool-note">熟悉 Lovart、Stable Diffusion、即梦等 AIGC 工具，以及常见的设计工程化工作流。</span></p></div>
       </section>
 
-      <footer className="contact-section" id="contact" ref={contactRef}>
-        <div className="contact-bg" style={{ backgroundImage: `linear-gradient(90deg,rgba(4,7,25,.74),rgba(4,7,25,.38) 56%,rgba(4,7,25,.2)),linear-gradient(0deg,rgba(4,7,25,.62),transparent 43%),url("${asset('assets/portfolio/home-background.jpg')}")` }} />
-        <Iridescence className="contact-iridescence-canvas" interactionRef={contactRef} />
+      <footer className="contact-section" id="contact">
+        <div className="contact-bg" style={{ backgroundImage: `linear-gradient(90deg,rgba(4,7,25,.74),rgba(4,7,25,.38) 56%,rgba(4,7,25,.2)),linear-gradient(0deg,rgba(4,7,25,.62),transparent 43%),url("${asset('assets/portfolio/contact-background.jpg')}")` }} />
         <div className="wrap contact-inner">
           <SectionLabel number="04">LET'S MAKE SOMETHING MATTER</SectionLabel>
           <div className="contact-stage">
-            <div className="contact-main"><span className="contact-eyebrow" data-reveal>OPEN TO THE NEXT CHALLENGE</span><img className="contact-title-art" data-reveal style={{ '--reveal-delay': '180ms' }} src={asset('assets/portfolio/contact-title.png')} alt="让好的体验，抵达更多人。" /><button className="contact-button" data-reveal style={{ '--reveal-delay': '360ms' }} type="button" onClick={openContact}>喜欢就联系我 <ArrowUpRight size={17} /></button></div>
-            <aside className="wechat-expand" data-reveal style={{ '--reveal-delay': '260ms' }}>
+            <div className="contact-main"><h2><FoldText text={['BRING GREAT', 'EXPERIENCES TO MORE', 'PEOPLE']} trigger="view" foldAngle={92} duration={0.65} stagger={0.045} perspective={700} creaseShading={0.55} /></h2><img className="contact-title-art" src={asset('assets/portfolio/contact-script.png')} alt="让好的体验，抵达更多人。" /><button className="contact-button" type="button" onClick={openContact}>喜欢就联系我 <ArrowUpRight size={17} /></button></div>
+            <aside className="wechat-expand">
               <div className="wechat-expand-heading">
                 <span className="wechat-expand-icon"><QrCode size={18} /></span>
                 <span>我的微信二维码</span>
